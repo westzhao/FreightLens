@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>货运照片AI审核 - 厂商效果对比</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface-2: #242836;
+  --border: #2e3346;
+  --text: #e4e6f0;
+  --text-dim: #8b90a5;
+  --accent: #f0a030;
+  --accent-dim: rgba(240,160,48,0.15);
+  --green: #34d399;
+  --green-dim: rgba(52,211,153,0.12);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.12);
+  --blue: #60a5fa;
+  --radius: 10px;
+  --font: 'Noto Sans SC', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Header ── */
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--surface);
+}
+header h1 {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+}
+header .badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  letter-spacing: 0.5px;
+}
+
+/* ── Layout ── */
+.app { display: flex; min-height: calc(100vh - 65px); }
+.sidebar {
+  width: 360px;
+  min-width: 360px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  overflow-y: auto;
+}
+.main {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+/* ── Form Controls ── */
+.form-group { display: flex; flex-direction: column; gap: 8px; }
+.form-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+}
+
+/* Upload Zone */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 32px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--surface-2);
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+.upload-zone .icon { font-size: 36px; margin-bottom: 8px; }
+.upload-zone p { font-size: 13px; color: var(--text-dim); }
+.upload-zone p strong { color: var(--text); }
+
+.preview-container {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: none;
+}
+.preview-container img {
+  width: 100%;
+  border-radius: var(--radius);
+  display: block;
+}
+.preview-container .remove-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.7);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.preview-container .remove-btn:hover { background: var(--red); }
+
+/* Select & Options */
+.select-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.select-group .opt {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--font);
+}
+.select-group .opt:hover { border-color: var(--accent); color: var(--text); }
+.select-group .opt.active {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+/* Checkboxes */
+.check-group { display: flex; flex-direction: column; gap: 8px; }
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.check-item:hover { border-color: var(--accent); }
+.check-item.active { border-color: var(--accent); background: var(--accent-dim); }
+.check-item input { display: none; }
+.check-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.check-item.active .check-box {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.check-item.active .check-box::after {
+  content: '✓';
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 700;
+}
+.check-item .info { flex: 1; }
+.check-item .name { font-size: 13px; font-weight: 600; }
+.check-item .model { font-size: 11px; color: var(--text-dim); font-family: var(--mono); }
+.check-item .status {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+}
+.check-item .status.ok { background: var(--green-dim); color: var(--green); }
+.check-item .status.no { background: var(--red-dim); color: var(--red); }
+
+/* Button */
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+.btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+/* ── Results ── */
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 20px;
+}
+.result-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  animation: fadeUp 0.3s ease;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.result-card .card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-header .provider-name { font-weight: 700; font-size: 14px; }
+.card-header .model-tag {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text-dim);
+  background: var(--surface-2);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.result-card .card-body { padding: 20px; }
+
+/* Status Badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.status-badge.pass { background: var(--green-dim); color: var(--green); }
+.status-badge.fail { background: var(--red-dim); color: var(--red); }
+
+/* Detail Items */
+.detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.detail-item {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.detail-item .label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.detail-item .value { font-size: 13px; line-height: 1.6; }
+.detail-item .value .tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-right: 4px;
+}
+.tag.yes { background: var(--green-dim); color: var(--green); }
+.tag.no { background: var(--red-dim); color: var(--red); }
+.tag.info { background: rgba(96,165,250,0.12); color: var(--blue); }
+
+/* JSON Toggle */
+.json-toggle {
+  font-size: 12px;
+  color: var(--text-dim);
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 4px 0;
+  font-family: var(--font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.json-toggle:hover { color: var(--text); }
+.json-block {
+  display: none;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.7;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--text-dim);
+  max-height: 400px;
+  overflow-y: auto;
+}
+.json-block.show { display: block; }
+
+/* Token usage */
+.usage-bar {
+  display: flex;
+  gap: 16px;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: var(--mono);
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+}
+
+/* Error card */
+.error-box {
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--red-dim);
+  border: 1px solid rgba(248,113,113,0.25);
+  color: var(--red);
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+/* Loading spinner */
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  margin: 40px auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-card .card-body { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px; }
+.loading-card .card-body p { font-size: 13px; color: var(--text-dim); }
+
+/* Empty state */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 400px;
+  color: var(--text-dim);
+  text-align: center;
+  gap: 12px;
+}
+.empty-state .icon { font-size: 48px; opacity: 0.3; }
+.empty-state h3 { font-size: 18px; font-weight: 700; color: var(--text); }
+.empty-state p { font-size: 13px; max-width: 320px; line-height: 1.6; }
+
+/* Prompt viewer */
+.prompt-section {
+  margin-bottom: 20px;
+}
+.prompt-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: all 0.15s;
+  width: 100%;
+  font-family: var(--font);
+}
+.prompt-toggle:hover { border-color: var(--accent); color: var(--text); }
+.prompt-toggle .arrow { transition: transform 0.2s; }
+.prompt-toggle.open .arrow { transform: rotate(90deg); }
+.prompt-content {
+  display: none;
+  margin-top: 8px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  color: var(--text-dim);
+  max-height: 400px;
+  overflow-y: auto;
+}
+.prompt-content.show { display: block; }
+
+/* Responsive */
+#customPrompt:focus { border-color: var(--accent); }
+
+/* Retry button */
+.btn-retry {
+  margin-top: 12px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-retry:hover { background: var(--accent); color: var(--bg); }
+.btn-retry:disabled { opacity: 0.4; cursor: not-allowed; }
+
+@media (max-width: 900px) {
+  .app { flex-direction: column; }
+  .sidebar { width: 100%; min-width: 0; border-right: none; border-bottom: 1px solid var(--border); }
+  .results-grid { grid-template-columns: 1fr; }
+}
+
+/* Login overlay */
+.login-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+.login-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 40px 36px;
+  width: 360px;
+  max-width: 90vw;
+  animation: fadeUp 0.3s ease;
+}
+.login-box h2 {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--accent);
+  margin-bottom: 8px;
+  text-align: center;
+}
+.login-box .subtitle {
+  font-size: 13px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-bottom: 24px;
+}
+.login-box .field {
+  margin-bottom: 16px;
+}
+.login-box .field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.login-box .field input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 14px;
+  font-family: var(--font);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.login-box .field input:focus { border-color: var(--accent); }
+.login-box .error-msg {
+  color: var(--red);
+  font-size: 12px;
+  text-align: center;
+  margin-bottom: 12px;
+  min-height: 18px;
+}
+.login-box .btn-login {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.login-box .btn-login:hover { filter: brightness(1.1); }
+.login-box .btn-login:disabled { opacity: 0.4; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<!-- Login Overlay -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <h2>货运照片AI审核</h2>
+    <p class="subtitle">请输入访问密码</p>
+    <form id="loginForm" onsubmit="return false;">
+      <div class="field">
+        <label>用户名</label>
+        <input type="text" id="loginUser" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input type="password" id="loginPass" autocomplete="current-password" required>
+      </div>
+      <div class="error-msg" id="loginError"></div>
+      <button class="btn-login" id="loginBtn" type="submit">登 录</button>
+    </form>
+  </div>
+</div>
+
+<header>
+  <h1>货运照片AI审核</h1>
+  <span class="badge">厂商效果对比 v1.0</span>
+</header>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <!-- Upload -->
+    <div class="form-group">
+      <span class="form-label">上传照片</span>
+      <div class="upload-zone" id="uploadZone">
+        <div class="icon">📷</div>
+        <p>拖拽照片到此处，或 <strong>点击选择</strong></p>
+        <p style="margin-top:4px;font-size:11px;">支持 JPG / PNG，建议原图上传</p>
+      </div>
+      <div class="preview-container" id="previewContainer">
+        <img id="previewImg" src="" alt="preview">
+        <button class="remove-btn" id="removeBtn" title="移除">✕</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png" hidden>
+    </div>
+
+    <!-- Photo Type -->
+    <div class="form-group">
+      <span class="form-label">照片类型</span>
+      <div class="select-group" id="photoTypeGroup">
+        <button class="opt active" data-value="full_open">全开门</button>
+        <button class="opt" data-value="loading">装货一半</button>
+        <button class="opt" data-value="half_closed">半关门</button>
+        <button class="opt" data-value="full_closed">全关门</button>
+        <button class="opt" data-value="seal_closeup">上锁</button>
+      </div>
+    </div>
+
+    <!-- Transport Mode -->
+    <div class="form-group">
+      <span class="form-label">运输方式</span>
+      <div class="select-group" id="transportGroup">
+        <button class="opt active" data-value="waterway">水路</button>
+        <button class="opt" data-value="railway">铁路</button>
+      </div>
+    </div>
+
+    <!-- Providers -->
+    <div class="form-group">
+      <span class="form-label">对比厂商</span>
+      <div class="check-group" id="providerGroup"></div>
+    </div>
+
+    <!-- Custom Prompt -->
+    <div class="form-group">
+      <span class="form-label">额外审核需求（可选）</span>
+      <textarea id="customPrompt" rows="3" placeholder="输入额外的审核要求，例如：检查货物是否有破损痕迹..." style="
+        width:100%;
+        padding:10px 14px;
+        border-radius:8px;
+        border:1px solid var(--border);
+        background:var(--surface-2);
+        color:var(--text);
+        font-size:13px;
+        font-family:var(--font);
+        resize:vertical;
+        outline:none;
+        line-height:1.6;
+        transition:border-color 0.15s;
+      "></textarea>
+    </div>
+
+    <!-- Prompt Preview (collapsible) -->
+    <div class="form-group">
+      <button class="prompt-toggle" id="promptPreviewToggle" onclick="this.classList.toggle('open');$('#promptPreviewContent').classList.toggle('show');"><span class="arrow">▶</span> 查看当前审核 Prompt</button>
+      <div class="prompt-content" id="promptPreviewContent"></div>
+    </div>
+
+    <!-- Submit -->
+    <button class="btn-primary" id="submitBtn" disabled>开始审核对比</button>
+    <p id="submitHint" style="font-size:11px;color:var(--text-dim);text-align:center;">请先上传照片</p>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main" id="mainContent">
+    <div class="empty-state" id="emptyState">
+      <div class="icon">🔍</div>
+      <h3>上传照片开始对比</h3>
+      <p>选择照片和审核参数后，系统将同时调用多家大模型进行审核，方便横向对比效果差异</p>
+    </div>
+    <div id="resultsArea" style="display:none;">
+      <div class="prompt-section" id="promptSection"></div>
+      <div class="results-grid" id="resultsGrid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+let authToken = sessionStorage.getItem('auth_token') || '';
+
+let selectedFile = null;
+let photoType = 'full_open';
+let transportMode = 'waterway';
+let selectedProviders = new Set(['aliyun', 'tencent', 'volcengine_vision']);
+
+// ── Auth ──
+function showLogin() {
+  $('#loginOverlay').style.display = 'flex';
+}
+function hideLogin() {
+  $('#loginOverlay').style.display = 'none';
+}
+
+if (authToken) {
+  hideLogin();
+} else {
+  showLogin();
+}
+
+$('#loginForm').addEventListener('submit', async () => {
+  const btn = $('#loginBtn');
+  const errEl = $('#loginError');
+  btn.disabled = true;
+  errEl.textContent = '';
+
+  const formData = new FormData();
+  formData.append('username', $('#loginUser').value);
+  formData.append('password', $('#loginPass').value);
+
+  try {
+    const resp = await fetch('/api/login', { method: 'POST', body: formData });
+    if (!resp.ok) {
+      const data = await resp.json();
+      errEl.textContent = data.detail || '登录失败';
+      btn.disabled = false;
+      return;
+    }
+    const data = await resp.json();
+    authToken = data.token;
+    sessionStorage.setItem('auth_token', authToken);
+    hideLogin();
+    init();
+  } catch (e) {
+    errEl.textContent = '网络错误';
+    btn.disabled = false;
+  }
+});
+
+function authHeaders() {
+  return { 'Authorization': `Bearer ${authToken}` };
+}
+
+function handleAuthError(resp) {
+  if (resp.status === 401) {
+    sessionStorage.removeItem('auth_token');
+    authToken = '';
+    showLogin();
+    return true;
+  }
+  return false;
+}
+
+// ── Init ──
+async function init() {
+  if (!authToken) return;
+  const resp = await fetch('/api/providers', { headers: authHeaders() });
+  if (handleAuthError(resp)) return;
+  const providers = await resp.json();
+
+  const group = $('#providerGroup');
+  group.innerHTML = '';
+  for (const [key, info] of Object.entries(providers)) {
+    const div = document.createElement('label');
+    div.className = 'check-item active';
+    div.dataset.provider = key;
+    div.innerHTML = `
+      <input type="checkbox" checked>
+      <div class="check-box"></div>
+      <div class="info">
+        <div class="name">${escapeHtml(info.name)}</div>
+        <div class="model">${escapeHtml(info.model)}</div>
+      </div>
+      <span class="status ${info.configured ? 'ok' : 'no'}">${info.configured ? '已配置' : '未配置'}</span>
+    `;
+    div.addEventListener('click', e => {
+      e.preventDefault();
+      const isActive = div.classList.toggle('active');
+      div.querySelector('input').checked = isActive;
+      if (isActive) selectedProviders.add(key);
+      else selectedProviders.delete(key);
+      updateSubmitState();
+    });
+    group.appendChild(div);
+  }
+}
+
+// ── File Upload ──
+const uploadZone = $('#uploadZone');
+const fileInput = $('#fileInput');
+const previewContainer = $('#previewContainer');
+const previewImg = $('#previewImg');
+
+uploadZone.addEventListener('click', () => fileInput.click());
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
+
+$('#removeBtn').addEventListener('click', () => {
+  selectedFile = null;
+  previewContainer.style.display = 'none';
+  uploadZone.style.display = 'block';
+  fileInput.value = '';
+  updateSubmitState();
+});
+
+function handleFile(file) {
+  if (!file.type.match(/image\/(jpeg|png)/)) return;
+  selectedFile = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    previewImg.src = e.target.result;
+    previewContainer.style.display = 'block';
+    uploadZone.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+  updateSubmitState();
+}
+
+// ── Prompt Preview ──
+const PHOTO_TYPE_LABELS = { full_open:'全开门', loading:'装货一半', half_closed:'半关门', full_closed:'全关门', seal_closeup:'上锁' };
+const TRANSPORT_MODE_LABELS = { waterway:'水路', railway:'铁路' };
+
+function buildPromptPreview() {
+  const photoLabel = PHOTO_TYPE_LABELS[photoType] || photoType;
+  const transportLabel = TRANSPORT_MODE_LABELS[transportMode] || transportMode;
+  const sections = [];
+
+  sections.push(`你是一个货运照片审核系统。请根据以下规则审核这张照片。
+
+## 照片信息
+- 照片类型：${photoLabel}
+- 运输方式：${transportLabel}
+
+## 审核规则
+
+### 必查项（所有照片）
+1. 【图片质量】照片是否清晰？是否存在严重模糊、过曝、逆光、遮挡导致无法辨认关键信息的问题？`);
+
+  if (photoType === 'half_closed') {
+    sections.push(`
+### 按照片类型检查（半关门）
+2. 【门状态】这是"半关门"照片，集装箱应有一扇门已关闭、另一扇门仍打开或半开。请确认照片是否符合"半关门"状态。
+3. 【集装箱门信息】门上的文字和数字（箱号、规格参数等）是否清晰可读？请识别出箱号。
+4. 【车牌】照片中是否包含车牌？车牌号是否完整、清晰可读？请识别出车牌号。
+5. 【铅封/铁丝】铁丝用于固定集装箱柜门，一般安装在集装箱插销位置。请检查：铁丝是否在照片中清晰可见？铁丝是否正确穿过插销位置？铁丝状态是否完好（未剪断、未破损）？如有铅封编号请识别。`);
+  } else if (photoType === 'full_closed') {
+    sections.push(`
+### 按照片类型检查（全关门）
+2. 【门关闭状态】这是"全关门"照片，集装箱必须左右两扇门都完全关闭。请仔细检查：左侧门是否完全关闭到位？右侧门是否完全关闭到位？两扇门之间是否有缝隙？如果任何一扇门未完全关闭（如半开、微开、有明显缝隙），则审核不通过。
+3. 【集装箱门信息】门上的文字和数字（箱号、规格参数等）是否清晰可读？请识别出箱号。
+4. 【车牌】照片中是否包含车牌？车牌号是否完整、清晰可读？请识别出车牌号。
+5. 【铅封/铁丝】铁丝用于固定集装箱柜门，一般安装在集装箱插销位置。请检查：铁丝是否在照片中清晰可见？铁丝是否正确穿过插销位置？铁丝状态是否完好（未剪断、未破损）？如有铅封编号请识别。`);
+  } else if (photoType === 'full_open') {
+    sections.push(`
+### 按照片类型检查（全开门）
+2. 【车牌】照片中是否包含车牌？车牌号是否完整、清晰可读？请识别出车牌号。`);
+  } else if (photoType === 'seal_closeup') {
+    sections.push(`
+### 按照片类型检查（上锁）
+2. 【上锁】上锁情况在照片中清晰可见？是否能看到锁扣已经锁死？锁体状态是否完好（未剪断、未破损）？如有编号请识别。`);
+  } else if (photoType === 'loading') {
+    sections.push(`
+### 按照片类型检查（装货一半）
+2. 【装载情况】是否能看到正在装货的场景？`);
+  }
+
+  const customPrompt = $('#customPrompt').value.trim();
+  if (customPrompt) {
+    sections.push(`
+### 额外审核要求
+${customPrompt}`);
+  }
+
+  sections.push(`
+## 输出格式
+
+请严格以 JSON 格式输出，不要输出其他内容：
+
+\`\`\`json
+{
+  "pass": true或false,
+  "image_quality": {
+    "clear": true或false,
+    "issues": ["问题列表，没有则为空数组"]
+  },
+  "plate": {
+    "visible": true或false,
+    "clear": true或false,
+    "number": "识别到的车牌号，未识别到则为null"
+  },
+  "container_info": {
+    "visible": true或false,
+    "clear": true或false,
+    "container_number": "识别到的箱号，未识别到则为null"
+  },
+  "seal": {
+    "visible": true或false,
+    "intact": true或false,
+    "seal_number": "识别到的铅封编号，未识别到则为null",
+    "description": "铅封状态描述"
+  },
+  "reject_reasons": ["不通过的原因列表，通过则为空数组"],
+  "suggestion": "给司机的重拍建议，通过则为null"
+}
+\`\`\``);
+
+  return sections.join('\n');
+}
+
+function updatePromptPreview() {
+  const content = $('#promptPreviewContent');
+  content.textContent = buildPromptPreview();
+}
+
+// Initial render
+updatePromptPreview();
+
+// Listen for custom prompt changes
+$('#customPrompt').addEventListener('input', updatePromptPreview);
+
+// ── Select Groups ──
+function setupSelectGroup(groupId, setter) {
+  $$(groupId + ' .opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$(groupId + ' .opt').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      setter(btn.dataset.value);
+      updatePromptPreview();
+    });
+  });
+}
+setupSelectGroup('#photoTypeGroup', v => { photoType = v; });
+setupSelectGroup('#transportGroup', v => { transportMode = v; });
+
+// ── Submit State ──
+function updateSubmitState() {
+  const btn = $('#submitBtn');
+  const hint = $('#submitHint');
+  if (!selectedFile) {
+    btn.disabled = true;
+    hint.textContent = '请先上传照片';
+  } else if (selectedProviders.size === 0) {
+    btn.disabled = true;
+    hint.textContent = '请至少选择一个厂商';
+  } else {
+    btn.disabled = false;
+    hint.textContent = `将同时调用 ${selectedProviders.size} 家厂商`;
+  }
+}
+
+// ── Submit ──
+$('#submitBtn').addEventListener('click', submitCheck);
+
+async function submitCheck() {
+  if (!selectedFile || selectedProviders.size === 0) return;
+
+  const btn = $('#submitBtn');
+  btn.disabled = true;
+  btn.textContent = '审核中...';
+
+  $('#emptyState').style.display = 'none';
+  $('#resultsArea').style.display = 'block';
+
+  const grid = $('#resultsGrid');
+  grid.innerHTML = '';
+
+  // 先创建所有 loading 卡片
+  for (const key of selectedProviders) {
+    grid.innerHTML += `
+      <div class="result-card loading-card" id="card-${key}">
+        <div class="card-header">
+          <span class="provider-name">${escapeHtml(getProviderName(key))}</span>
+          <span class="model-tag">请求中...</span>
+        </div>
+        <div class="card-body">
+          <div class="spinner"></div>
+          <p>正在调用模型审核...</p>
+        </div>
+      </div>`;
+  }
+
+  const customPrompt = $('#customPrompt').value || '';
+
+  const formData = new FormData();
+  formData.append('file', selectedFile);
+  formData.append('photo_type', photoType);
+  formData.append('transport_mode', transportMode);
+  formData.append('providers', Array.from(selectedProviders).join(','));
+  formData.append('custom_prompt', customPrompt);
+
+  const startTime = Date.now();
+
+  try {
+    const resp = await fetch('/api/check', { method: 'POST', body: formData, headers: authHeaders() });
+    if (handleAuthError(resp)) return;
+    if (!resp.ok) {
+      const errData = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
+      grid.innerHTML = `<div class="error-box">${escapeHtml(errData.detail || '请求失败')}</div>`;
+      btn.disabled = false;
+      btn.textContent = '开始审核对比';
+      updateSubmitState();
+      return;
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+
+      // 按行解析 SSE data
+      const lines = buffer.split('\n');
+      buffer = lines.pop(); // 保留最后一个不完整的行
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('data: ')) continue;
+
+        try {
+          const payload = JSON.parse(trimmed.slice(6));
+
+          if (payload.type === 'meta') {
+            // 渲染 prompt 信息
+            const promptSection = $('#promptSection');
+            promptSection.innerHTML = `
+              <button class="prompt-toggle" onclick="this.classList.toggle('open');this.nextElementSibling.classList.toggle('show');">
+                <span class="arrow">▶</span> 查看审核 Prompt（${payload.photo_type} · ${payload.transport_mode}）
+              </button>
+              <div class="prompt-content">${escapeHtml(payload.prompt)}</div>
+            `;
+          } else if (payload.type === 'result') {
+            // 逐个渲染厂商结果
+            renderResult(payload);
+          } else if (payload.type === 'done') {
+            // 更新总耗时
+            const elapsed = payload.total_elapsed;
+            const promptToggle = $('#promptSection .prompt-toggle');
+            if (promptToggle) {
+              const text = promptToggle.innerHTML;
+              promptToggle.innerHTML = text.replace(
+                '</button>',
+                ` · 总耗时 ${elapsed}s · 总tokens ${payload.total_tokens}</button>`
+              ).replace('</button></button>', '</button>');
+            }
+          }
+        } catch (e) {
+          // JSON 解析失败，忽略
+        }
+      }
+    }
+  } catch (e) {
+    grid.innerHTML = `<div class="error-box">请求失败: ${escapeHtml(e.message)}</div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = '开始审核对比';
+  updateSubmitState();
+}
+
+function getProviderName(key) {
+  const map = { aliyun: '阿里云·通义千问VL', tencent: '腾讯云·混元Vision', volcengine_vision: '火山·豆包Vision-32k' };
+  return map[key] || key;
+}
+
+function renderResult(r) {
+  const card = document.getElementById(`card-${r.provider}`);
+  if (!card) return;
+
+  card.classList.remove('loading-card');
+
+  if (r.error) {
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="provider-name">${escapeHtml(r.provider_name || getProviderName(r.provider))}</span>
+        <span class="model-tag">${escapeHtml(r.model || '')}</span>
+      </div>
+      <div class="card-body">
+        <div class="error-box">${escapeHtml(r.error)}</div>
+        <button class="btn-retry">重新请求</button>
+      </div>`;
+    card.querySelector('.btn-retry').addEventListener('click', () => retryProvider(r.provider));
+    return;
+  }
+
+  const res = r.result;
+  const passed = res.pass;
+  const cardId = `json-${r.provider}`;
+
+  let detailsHtml = '';
+
+  // Image quality
+  if (res.image_quality) {
+    const q = res.image_quality;
+    detailsHtml += `
+      <div class="detail-item">
+        <div class="label">图片质量</div>
+        <div class="value">
+          <span class="tag ${q.clear ? 'yes' : 'no'}">${q.clear ? '清晰' : '不清晰'}</span>
+          ${q.issues && q.issues.length ? q.issues.map(i => `<span class="tag no">${escapeHtml(i)}</span>`).join('') : ''}
+        </div>
+      </div>`;
+  }
+
+  // Plate
+  if (res.plate && (res.plate.visible || res.plate.number)) {
+    const p = res.plate;
+    detailsHtml += `
+      <div class="detail-item">
+        <div class="label">车牌识别</div>
+        <div class="value">
+          <span class="tag ${p.visible ? 'yes' : 'no'}">${p.visible ? '可见' : '不可见'}</span>
+          <span class="tag ${p.clear ? 'yes' : 'no'}">${p.clear ? '清晰' : '不清晰'}</span>
+          ${p.number ? `<span class="tag info">${escapeHtml(p.number)}</span>` : ''}
+        </div>
+      </div>`;
+  }
+
+  // Container
+  if (res.container_info && (res.container_info.visible || res.container_info.container_number)) {
+    const c = res.container_info;
+    detailsHtml += `
+      <div class="detail-item">
+        <div class="label">集装箱信息</div>
+        <div class="value">
+          <span class="tag ${c.visible ? 'yes' : 'no'}">${c.visible ? '可见' : '不可见'}</span>
+          <span class="tag ${c.clear ? 'yes' : 'no'}">${c.clear ? '清晰' : '不清晰'}</span>
+          ${c.container_number ? `<span class="tag info">${escapeHtml(c.container_number)}</span>` : ''}
+        </div>
+      </div>`;
+  }
+
+  // Seal
+  if (res.seal && res.seal.visible) {
+    const s = res.seal;
+    detailsHtml += `
+      <div class="detail-item">
+        <div class="label">铅封/铁丝</div>
+        <div class="value">
+          <span class="tag ${s.visible ? 'yes' : 'no'}">${s.visible ? '可见' : '不可见'}</span>
+          <span class="tag ${s.intact ? 'yes' : 'no'}">${s.intact ? '完好' : '异常'}</span>
+          ${s.seal_number ? `<span class="tag info">${escapeHtml(s.seal_number)}</span>` : ''}
+          ${s.description ? `<br><span style="font-size:12px;color:var(--text-dim);margin-top:4px;display:inline-block;">${escapeHtml(s.description)}</span>` : ''}
+        </div>
+      </div>`;
+  }
+
+  // Reject reasons
+  if (res.reject_reasons && res.reject_reasons.length) {
+    detailsHtml += `
+      <div class="detail-item">
+        <div class="label">不通过原因</div>
+        <div class="value" style="color:var(--red);">
+          ${res.reject_reasons.map(r => `• ${escapeHtml(r)}`).join('<br>')}
+        </div>
+      </div>`;
+  }
+
+  // Suggestion
+  if (res.suggestion) {
+    detailsHtml += `
+      <div class="detail-item">
+        <div class="label">重拍建议</div>
+        <div class="value" style="color:var(--accent);">${escapeHtml(res.suggestion)}</div>
+      </div>`;
+  }
+
+  // Usage
+  let usageHtml = '';
+  if (r.usage || r.elapsed_seconds) {
+    const parts = [];
+    if (r.elapsed_seconds) parts.push(`<span>耗时: ${r.elapsed_seconds}s</span>`);
+    if (r.usage) {
+      parts.push(`<span>输入: ${r.usage.prompt_tokens} tokens</span>`);
+      parts.push(`<span>输出: ${r.usage.completion_tokens} tokens</span>`);
+      parts.push(`<span>总计: ${r.usage.total_tokens} tokens</span>`);
+    }
+    usageHtml = `<div class="usage-bar">${parts.join('')}</div>`;
+  }
+
+  card.innerHTML = `
+    <div class="card-header">
+      <span class="provider-name">${escapeHtml(r.provider_name)}</span>
+      <span class="model-tag">${escapeHtml(r.model)}</span>
+    </div>
+    <div class="card-body">
+      <div class="status-badge ${passed ? 'pass' : 'fail'}">
+        ${passed ? '● 审核通过' : '✕ 审核不通过'}
+      </div>
+      <div class="detail-grid">${detailsHtml}</div>
+      <button class="json-toggle" onclick="document.getElementById('${cardId}').classList.toggle('show');">
+        查看原始 JSON 返回
+      </button>
+      <div class="json-block" id="${cardId}">${syntaxHighlight(JSON.stringify(res, null, 2))}</div>
+      ${usageHtml}
+    </div>`;
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function syntaxHighlight(json) {
+  json = escapeHtml(json);
+  return json.replace(
+    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+    match => {
+      let cls = 'color:#b8c7e0';
+      if (/^"/.test(match)) {
+        cls = match.endsWith(':') ? 'color:#f0a030' : 'color:#34d399';
+      } else if (/true|false/.test(match)) {
+        cls = 'color:#60a5fa';
+      } else if (/null/.test(match)) {
+        cls = 'color:#8b90a5';
+      }
+      return `<span style="${cls}">${match}</span>`;
+    }
+  );
+}
+
+// ── Retry single provider ──
+async function retryProvider(providerKey) {
+  if (!selectedFile) {
+    alert('请先上传照片');
+    return;
+  }
+
+  const card = document.getElementById(`card-${providerKey}`);
+  if (!card) return;
+
+  // 设置为loading状态
+  card.classList.add('loading-card');
+  card.innerHTML = `
+    <div class="card-header">
+      <span class="provider-name">${escapeHtml(getProviderName(providerKey))}</span>
+      <span class="model-tag">重试中...</span>
+    </div>
+    <div class="card-body">
+      <div class="spinner"></div>
+      <p>正在重新调用模型审核...</p>
+    </div>`;
+
+  const customPrompt = $('#customPrompt').value || '';
+  const formData = new FormData();
+  formData.append('file', selectedFile);
+  formData.append('photo_type', photoType);
+  formData.append('transport_mode', transportMode);
+  formData.append('provider', providerKey);
+  formData.append('custom_prompt', customPrompt);
+
+  try {
+    const resp = await fetch('/api/retry', { method: 'POST', body: formData, headers: authHeaders() });
+    if (handleAuthError(resp)) return;
+    const result = await resp.json();
+    card.classList.remove('loading-card');
+    renderResult(result);
+  } catch (e) {
+    card.classList.remove('loading-card');
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="provider-name">${escapeHtml(getProviderName(providerKey))}</span>
+        <span class="model-tag">失败</span>
+      </div>
+      <div class="card-body">
+        <div class="error-box">请求失败: ${escapeHtml(e.message)}</div>
+        <button class="btn-retry">重新请求</button>
+      </div>`;
+    card.querySelector('.btn-retry').addEventListener('click', () => retryProvider(providerKey));
+  }
+}
+
+init();
+</script>
+</body>
+</html>
